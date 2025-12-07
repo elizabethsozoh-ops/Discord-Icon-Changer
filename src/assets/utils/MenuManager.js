@@ -1,4 +1,4 @@
-const { startDiscordInstanceSelect, listDir, isDirStillExists, getNumberArray, getInput } = require("./DiscordInstance");
+const { startDiscordInstanceSelect, listDir, isDirStillExists, getNumberArray, getInput, getDiscordDirInfo } = require("./DiscordInstance");
 const { copyFile } = require("fs");
 const Logger = require("./Logger");
 const Config = require("./ConfigManager");
@@ -123,7 +123,13 @@ async function initMenu() {
 	var workingApp;
 	if(await Config.get("workingApp")) {
 		let c = await Config.get("workingApp");
-		if(!await isDirStillExists(c.DiscordRoot) || !await isDirStillExists(c.AppRoot)) {
+		if(await isDirStillExists(c.DiscordRoot)) {
+			let newInfo = await getDiscordDirInfo(c.DiscordRoot, c.InstanceName);
+			workingApp = newInfo;
+			if(workingApp.AppRoot !== c.AppRoot) {
+				await Config.set("workingApp", workingApp);
+			}
+		} else {
 			Logger.error("Saved Discord Path not found, please select a new one");
 			await Config.remove("selected");
 			workingApp = await startDiscordInstanceSelect();
@@ -132,8 +138,6 @@ async function initMenu() {
 				return;
 			}
 			if(workingApp === "error") return;
-		} else {
-			workingApp = c;
 		}
 	} else {
 		await Config.remove("selected");
