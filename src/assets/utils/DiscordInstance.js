@@ -108,7 +108,8 @@ async function getDiscordDirInfo(path, discordType = "Discord") {
 		return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
 	});
 	let latestAppDir = appDirs[appDirs.length - 1];
-	return { "InstanceName":discordType, "DiscordRoot":fixedPath, "AppRoot":fixedPath + "\\" + latestAppDir };
+	const separator = process.platform === "win32" ? "\\" : "/";
+	return { "InstanceName":discordType, "DiscordRoot":fixedPath, "AppRoot":fixedPath + separator + latestAppDir };
 }
 
 async function isDirStillExists(path) {
