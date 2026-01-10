@@ -103,7 +103,13 @@ async function getDiscordDirInfo(path, discordType = "Discord") {
 	var files = await listDir(path);
 	let fixedPath = path;
 	if(path.endsWith("\\")) fixedPath = fixedPath.slice(0, -1);
-	return { "InstanceName":discordType, "DiscordRoot":fixedPath, "AppRoot":fixedPath + "\\" + files.find(x => x.startsWith("app-")) };
+	let appDirs = files.filter(x => x.startsWith("app-"));
+	appDirs.sort((a, b) => {
+		return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+	});
+	let latestAppDir = appDirs[appDirs.length - 1];
+	const separator = process.platform === "win32" ? "\\" : "/";
+	return { "InstanceName":discordType, "DiscordRoot":fixedPath, "AppRoot":fixedPath + separator + latestAppDir };
 }
 
 async function isDirStillExists(path) {
@@ -233,4 +239,4 @@ async function getChoice(installedInstances) {
 	}
 }
 
-module.exports = { startDiscordInstanceSelect, listDir, getInput, isDirStillExists, getNumberArray };
+module.exports = { startDiscordInstanceSelect, listDir, getInput, isDirStillExists, getNumberArray, getDiscordDirInfo };
